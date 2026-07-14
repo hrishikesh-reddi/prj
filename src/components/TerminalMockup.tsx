@@ -7,18 +7,22 @@ type Line = { prompt: string; text: string; accent: string };
 const LINES: Line[] = [
   { prompt: '~/agents', text: 'hermes spawn --tool=web-research', accent: 'text-terminal-green' },
   { prompt: 'python', text: 'claude.stream("build this feature")', accent: 'text-[#f7d13b]' },
-  { prompt: '~/agents', text: 'openclaw run --task=code-review', accent: 'text-terminal-green' },
-  { prompt: 'node', text: 'await kimi.analyze({ context })', accent: 'text-[#f7d13b]' },
-  { prompt: '~/agents', text: 'qwen infer --reasoning=deep', accent: 'text-terminal-green' },
+  { prompt: '~/infra', text: 'nvidia.serve --gpu=h100', accent: 'text-terminal-green' },
+  { prompt: 'node', text: 'await openai.chat({ model: "gpt-5" })', accent: 'text-[#f7d13b]' },
+  { prompt: '~/agents', text: 'deepseek infer --reasoning=deep', accent: 'text-terminal-green' },
+  { prompt: '~/infra', text: 'n8n deploy --flow=agent-pipeline', accent: 'text-[#f7d13b]' },
+  { prompt: 'python', text: 'mistral.complete({ tools: [...] })', accent: 'text-terminal-green' },
 ];
 
 const FLOATERS = [
-  { label: 'CLAUDE', top: '8%', left: '-4%' },
-  { label: 'KIMI', top: '22%', left: '88%' },
-  { label: 'GROK', top: '52%', left: '-8%' },
-  { label: 'QWEN', top: '74%', left: '90%' },
-  { label: 'HERMES', top: '90%', left: '6%' },
-  { label: 'OPENCLAW', top: '40%', left: '94%' },
+  { label: 'OPENAI', top: '5%', left: '-2%' },
+  { label: 'NVIDIA', top: '18%', left: '86%' },
+  { label: 'CLAUDE', top: '35%', left: '-6%' },
+  { label: 'GROK', top: '50%', left: '92%' },
+  { label: 'DEEPSEEK', top: '68%', left: '-4%' },
+  { label: 'N8N', top: '80%', left: '88%' },
+  { label: 'MISTRAL', top: '92%', left: '8%' },
+  { label: 'HERMES', top: '25%', left: '94%' },
 ];
 
 const TerminalMockup: React.FC = () => {
@@ -106,9 +110,9 @@ const TerminalMockup: React.FC = () => {
           </AnimatePresence>
 
           <div className="mt-auto pt-4 grid grid-cols-2 gap-2 text-[11px] text-gray-500">
-            <span>&gt; running agents 24/7</span>
-            <span>&gt; Claude · Kimi · Grok · Qwen</span>
-            <span>&gt; building, not browsing</span>
+            <span>&gt; OpenAI · NVIDIA · Anthropic</span>
+            <span>&gt; DeepSeek · Mistral · n8n</span>
+            <span>&gt; agents running 24/7</span>
             <span>&gt; let's ship something</span>
           </div>
         </div>
