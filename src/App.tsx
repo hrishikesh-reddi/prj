@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowUpRight, Github, Linkedin, Mail, Terminal, Cpu, Globe, Code, Layers, BookOpen, Award, MapPin, ArrowRight, FileText, Twitter, Menu, X, ChevronUp } from 'lucide-react';
+import { ArrowUpRight, Github, Linkedin, Mail, Terminal, Cpu, Globe, Code, BookOpen, Award, MapPin, ArrowRight, FileText, Twitter, Menu, X, ChevronUp, Briefcase, Trophy, Wrench, Youtube } from 'lucide-react';
 import AsciiFluid from './components/AsciiFluid';
 import GlitchText from './components/GlitchText';
 import Chatbot from './components/Chatbot';
+import TerminalMockup from './components/TerminalMockup';
 
 
 const projects = [
@@ -11,50 +12,149 @@ const projects = [
     id: "01",
     title: "UAV_THREAT_CLASSIFIER",
     category: "FPGA / DEFENSE",
-    description: "Real-time UAV threat classifier using lightweight quantized CNN on AMD Xilinx FPGA (Zynq-7000). Achieved 93.97% accuracy with ~1.2 µs latency.",
-    link: "#",
-    tech: ["AMD Xilinx FPGA", "hls4ml", "CNN", "Python"],
-    image: "https://picsum.photos/seed/uav/800/450"
+    description: "Real-time UAV threat classifier using lightweight quantized CNN on AMD Xilinx FPGA (Zynq-7000). Achieved 93.97% accuracy with ~1.2 µs latency. Submitted to BITS Pilani AMD/Xilinx FPGA Hackathon 2026.",
+    link: "https://github.com/hrishikesh-reddi/fpga-radar-uav-classifier",
+    tech: ["AMD Xilinx FPGA", "hls4ml", "CNN", "FMCW Radar"],
+    image: "https://picsum.photos/seed/uav/800/450",
+    type: "ai"
   },
   {
     id: "02",
-    title: "ECO_TRACKER",
-    category: "AI / SUSTAINABILITY",
-    description: "Automated ecological footprint analyzer processing utility bills via PaddleOCR and Gemini API to estimate household CO₂ emissions.",
-    link: "#",
-    tech: ["React", "FastAPI", "PaddleOCR", "Gemini API"],
-    image: "https://picsum.photos/seed/eco/800/450"
+    title: "CIFAR10_ANNOTATOR",
+    category: "ML RESEARCH",
+    description: "Built a deep neural network to predict full human annotator label distributions for CIFAR-10 images using the CIFAR-10H dataset (~50 human judgments per image), comparing KL, JS, and custom composite losses.",
+    link: "https://github.com/ManasBalabhadra23/DNN_Rishi",
+    tech: ["PyTorch", "ResNet", "KL Divergence", "Grad-CAM"],
+    image: "https://picsum.photos/seed/cifar10/800/450",
+    type: "ai"
   },
   {
     id: "03",
+    title: "MOVIEMATE",
+    category: "RAG / GENAI",
+    description: "Conversational movie discovery chatbot using RAG pipeline with FAISS vector retrieval over IMDB metadata embeddings and LLM-based response generation.",
+    link: "https://github.com/hrishikesh-reddi/NLP_MovieMate",
+    tech: ["RAG", "FAISS", "LangChain", "LLM", "Gradio"],
+    image: "https://picsum.photos/seed/moviemate/800/450",
+    type: "ai"
+  },
+  {
+    id: "04",
+    title: "HIVE_COLONY",
+    category: "FULL STACK PLATFORM",
+    description: "Developer and builder platform for collaboration, project sharing, and technical connections with real-time features and authentication.",
+    link: "https://hive-colony.vercel.app/",
+    tech: ["React", "Node.js", "MERN Stack", "Real-Time"],
+    image: "https://picsum.photos/seed/hive/800/450",
+    video: "https://www.youtube.com/watch?v=H6defYGiGt4",
+    type: "web"
+  },
+  {
+    id: "05",
+    title: "ECO_TRACKER",
+    category: "AI / SUSTAINABILITY",
+    description: "Automated household CO2 emission estimation by processing utility bill images with PaddleOCR and Gemini-based structured data extraction across electricity, water, and GPS travel data.",
+    link: "https://footprints-tracking-main-9p653f8i1.vercel.app/report",
+    tech: ["React", "FastAPI", "PaddleOCR", "Gemini API"],
+    image: "https://picsum.photos/seed/eco/800/450",
+    video: "https://www.youtube.com/watch?v=AS52tUhEJ0w",
+    type: "ai"
+  },
+  {
+    id: "06",
+    title: "FOODHUB",
+    category: "WEB APPLICATION",
+    description: "Full-stack food ordering and restaurant discovery platform with menu browsing, cart management, and seamless checkout experience.",
+    link: "#",
+    tech: ["React", "Node.js", "Full Stack", "UI/UX"],
+    image: "https://picsum.photos/seed/foodhub/800/450",
+    video: "https://www.youtube.com/watch?v=aONZawluz6w",
+    type: "web"
+  },
+  {
+    id: "07",
     title: "QUANTUM_PHARMA",
     category: "RESEARCH PLATFORM",
     description: "Pharmaceutical research platform designed to streamline drug discovery processes with chemical compound database management.",
     link: "https://quantum-pharma-discovery-platform-nine.vercel.app/",
-    tech: ["Database", "Web Dev", "Search Algorithms"],
-    image: "https://picsum.photos/seed/pharma/800/450"
-  },
-  {
-    id: "04",
-    title: "DIGITAL_MENU",
-    category: "WEB APPLICATION",
-    description: "Digital menu management system allowing restaurants to create, update, and display menu items dynamically.",
-    link: "http://restaurant-menu-website-two.vercel.app",
-    tech: ["Web Development", "Database", "UI/UX"],
-    image: "https://picsum.photos/seed/menu/800/450"
-  },
-  {
-    id: "05",
-    title: "NO_FACE_REPORTING",
-    category: "WEB SECURITY / PRIVACY",
-    description: "Anonymous complaint reporting system built for Mahindra University. Enables students to submit grievances without revealing their identity, with encrypted submissions and real-time case tracking.",
-    link: "#",
-    tech: ["Encryption", "Web Security", "Anonymous Systems"],
-    image: "https://picsum.photos/seed/anonymous/800/450"
+    tech: ["Database", "Search Algorithms", "Web Dev"],
+    image: "https://picsum.photos/seed/pharma/800/450",
+    video: "https://www.youtube.com/watch?v=RsG93hbh8j4",
+    type: "web"
   }
 ];
 
-const experiences = [
+const aiProjects = projects.filter(p => p.type === "ai");
+const webProjects = projects.filter(p => p.type === "web");
+
+const freelance = [
+  {
+    id: "FR_01",
+    title: "SS_RUBBERS_WEBSITE",
+    category: "FREELANCE / WEB",
+    description: "Corporate website for an ISO 9001:2015-certified rubber and polymer components manufacturer serving Defence, Power, Marine, and Industrial clients.",
+    link: "#",
+    tech: ["Web Design", "Corporate", "Responsive"],
+    image: "https://picsum.photos/seed/rubbers/800/450",
+    video: "https://www.youtube.com/watch?v=QMvI69qFthA"
+  },
+  {
+    id: "FR_02",
+    title: "INTERIOR_DESIGN_STUDIO",
+    category: "FREELANCE / WEB",
+    description: "Modern, responsive website for an interior design studio showcasing portfolio galleries, services, and client enquiries with a clean, visual-first layout.",
+    link: "#",
+    tech: ["Web Design", "Responsive", "UI/UX"],
+    image: "https://picsum.photos/seed/interior/800/450",
+    video: "https://www.youtube.com/watch?v=3Od8sLpeD_M"
+  },
+  {
+    id: "FR_03",
+    title: "DOCTOR_CLINIC_WEBSITE",
+    category: "FREELANCE / WEB",
+    description: "Professional website for a medical practice featuring doctor profiles, service listings, and online appointment enquiries with an accessible, trustworthy design.",
+    link: "#",
+    tech: ["Web Design", "Responsive", "Healthcare"],
+    image: "https://picsum.photos/seed/doctor/800/450",
+    video: "https://www.youtube.com/watch?v=frILtYXEXRE"
+  },
+];
+
+const internships = [
+  {
+    id: "EXP_01",
+    title: "FULL STACK DEVELOPER INTERN",
+    category: "CODEVIVIFY / T-HUB",
+    description: "Building production-grade web applications and digital solutions for enterprise clients. Developing full-stack web applications spanning React frontend, Node.js/Express backend, database design, and REST API integration in production environments.",
+    link: "#",
+    tech: ["React", "Node.js", "Express", "REST APIs", "Database Design"],
+    image: "https://picsum.photos/seed/codevivify/800/450",
+    htmlId: "codevivify",
+    video: "https://www.youtube.com/watch?v=mIy3KOFrVcA"
+  },
+  {
+    id: "EXP_02",
+    title: "AI RESEARCH & PRODUCT INNOVATION INTERN",
+    category: "MARVIST CONSULTING / SUMMER 2024",
+    description: "Researched emerging AI technologies, LLM applications, AI agents, and automation tools to identify practical business and digital product opportunities. Conducted technology scouting and competitive research on newly launched AI products, documenting tools and insights for organizational decision-making.",
+    link: "#",
+    tech: ["AI Research", "LLM Applications", "Automation", "Competitive Analysis"],
+    image: "https://picsum.photos/seed/marvist/800/450",
+    htmlId: "marvist"
+  },
+  {
+    id: "EXP_03",
+    title: "STARTUP ECOSYSTEM — LEDGERMIND",
+    category: "T-HUB / ENTREPRENEURSHIP",
+    description: "Co-founded and pitched LedgerMind, an early-stage startup concept, at T-Hub — one of India's largest startup incubators and innovation ecosystems. Gained access to T-Hub's founder and builder community, engaging with fellow entrepreneurs through workshops, hackathons, and startup events, and staying connected via an online community platform to exchange ideas and explore new ventures.",
+    link: "#",
+    tech: ["Startup Pitch", "Product Ideation", "Networking", "Community"],
+    image: "https://picsum.photos/seed/thub/800/450",
+    htmlId: "thub"
+  },
+];
+
+const hackathons = [
   {
     id: "HACK_04",
     title: "ISRO POLLUTION ANALYSIS",
@@ -63,16 +163,6 @@ const experiences = [
     link: "#",
     tech: ["ML", "Data Visualization", "ISRO Datasets"],
     image: "https://picsum.photos/seed/pollution/800/450"
-  },
-  {
-    id: "EXP_01",
-    title: "AI/ML TRAINING PROGRAM",
-    category: "IIIT HYDERABAD / WORKSHOP",
-    description: "Intensive applied ML training at IIIT Hyderabad covering supervised and unsupervised learning, model evaluation, and end-to-end pipeline development using Python, NumPy, Pandas, and Scikit-learn.",
-    link: "#",
-    tech: ["Python", "Scikit-learn", "Pandas", "NumPy"],
-    image: "https://picsum.photos/seed/iiit/800/450",
-    htmlId: "iiit-workshop"
   },
   {
     id: "HACK_01",
@@ -100,61 +190,126 @@ const experiences = [
     link: "#",
     tech: ["Cybersecurity", "SQLi", "IDOR", "Web Sec"],
     image: "https://picsum.photos/seed/cyber/800/450"
-  }
+  },
 ];
+
+const workshops = [
+  {
+    id: "EXP_03",
+    title: "APPLIED ML WORKSHOP",
+    category: "IIIT HYDERABAD / 24 WEEKS",
+    description: "On-campus intensive workshop led by IIIT Hyderabad faculty covering supervised/unsupervised learning, model evaluation, and feature engineering. Hands-on sessions every Sunday with Python, NumPy, Pandas, Scikit-learn, and Jupyter Notebook.",
+    link: "#",
+    tech: ["Python", "Scikit-learn", "Pandas", "NumPy", "Jupyter"],
+    image: "https://picsum.photos/seed/iiit/800/450",
+    htmlId: "iiit-workshop"
+  },
+];
+
+const ProjectCard: React.FC<{ project: typeof projects[number] }> = ({ project }) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+    >
+      <a
+        href={project.link}
+        target={project.link.startsWith('http') ? "_blank" : "_self"}
+        rel={project.link.startsWith('http') ? "noopener noreferrer" : undefined}
+        className="block group cursor-pointer"
+      >
+        <div className="aspect-video bg-white/5 border border-white/10 mb-6 relative overflow-hidden">
+          <img
+            src={project.image}
+            alt={project.title}
+            className="w-full h-full object-cover terminal-img opacity-80 group-hover:opacity-100"
+            referrerPolicy="no-referrer"
+            loading="lazy"
+            decoding="async"
+          />
+          <div className="absolute inset-0 bg-black/50 group-hover:bg-transparent transition-colors duration-500" />
+          <div className="absolute top-4 left-4 bg-black/80 px-2 py-1 text-[10px] border border-white/10 text-terminal-green">
+            {project.category}
+          </div>
+          <div className="absolute inset-0 bg-terminal-green/10 translate-y-full group-hover:translate-y-0 transition-transform duration-700 ease-in-out pointer-events-none" />
+        </div>
+
+        <div className="flex justify-between items-start border-t border-white/10 pt-4">
+          <div>
+            <div className="flex items-center gap-3 mb-2">
+              <span className="text-terminal-green text-xs font-bold">{project.id}</span>
+              <h3 className="text-xl font-bold group-hover:text-terminal-green transition-colors">{project.title}</h3>
+            </div>
+            <p className="text-gray-400 text-sm mb-4 max-w-xs">{project.description}</p>
+            <div className="flex gap-2 flex-wrap">
+              {project.tech.map(t => (
+                <span key={t} className="text-[10px] border border-white/10 px-2 py-1 text-gray-500">
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+          <ArrowUpRight className="w-5 h-5 text-gray-600 group-hover:text-terminal-green transition-colors" />
+        </div>
+      </a>
+      {project.video && (
+        <a
+          href={project.video}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-terminal-green border border-terminal-green/40 px-3 py-2 hover:bg-terminal-green hover:text-black transition-colors"
+        >
+          <Youtube className="w-4 h-4" /> WATCH DEMO
+        </a>
+      )}
+    </motion.div>
+  );
+};
 
 export default function App() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showBackTop, setShowBackTop] = useState(false);
   const [activeSection, setActiveSection] = useState('index');
+  const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
+    const sections = ['index', 'internships', 'freelance', 'projects', 'hackathons', 'contact'];
     const handleScroll = () => {
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollProgress(docHeight > 0 ? (scrollTop / docHeight) * 100 : 0);
-      setShowBackTop(scrollTop > 400);
+      if (rafRef.current) return;
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = null;
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        setScrollProgress(docHeight > 0 ? (scrollTop / docHeight) * 100 : 0);
+        setShowBackTop(scrollTop > 400);
 
-      // active section detection
-      const sections = ['index', 'projects', 'experience', 'blog', 'contact'];
-      for (const id of [...sections].reverse()) {
-        const el = document.getElementById(id);
-        if (el && scrollTop >= el.offsetTop - 120) {
-          setActiveSection(id);
-          break;
+        for (let i = sections.length - 1; i >= 0; i--) {
+          const el = document.getElementById(sections[i]);
+          if (el && scrollTop >= el.offsetTop - 120) {
+            setActiveSection(sections[i]);
+            break;
+          }
         }
-      }
+      });
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  // Custom cursor
-  const cursorDotRef = useRef<HTMLDivElement>(null);
-  const cursorRingRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const move = (e: MouseEvent) => {
-      if (cursorDotRef.current) {
-        cursorDotRef.current.style.left = `${e.clientX}px`;
-        cursorDotRef.current.style.top  = `${e.clientY}px`;
-      }
-      if (cursorRingRef.current) {
-        cursorRingRef.current.style.left = `${e.clientX}px`;
-        cursorRingRef.current.style.top  = `${e.clientY}px`;
-      }
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-    window.addEventListener('mousemove', move);
-    return () => window.removeEventListener('mousemove', move);
   }, []);
 
-  const navLinks = [
+  const navLinks = useMemo(() => [
     { href: '#index', label: 'HOME', id: 'index' },
-    { href: '#experience', label: 'EXPERIENCE', id: 'experience' },
+    { href: '#internships', label: 'INTERNSHIPS', id: 'internships' },
+    { href: '#freelance', label: 'FREELANCE', id: 'freelance' },
     { href: '#projects', label: 'PROJECTS', id: 'projects' },
-    { href: '#blog', label: 'BLOG', id: 'blog' },
+    { href: '#hackathons', label: 'HACKATHONS', id: 'hackathons' },
+    { href: 'https://blogs-pi-gilt.vercel.app', label: 'BLOG', id: 'blog', external: true },
     { href: '#contact', label: 'CONTACT', id: 'contact' },
-  ];
+  ], []);
 
   return (
     <div className="min-h-screen bg-terminal-black text-terminal-white selection:bg-terminal-green selection:text-terminal-black font-mono relative">
@@ -167,10 +322,6 @@ export default function App() {
         />
       </div>
 
-      {/* Custom Cursor */}
-      <div ref={cursorDotRef} className="cursor-dot" />
-      <div ref={cursorRingRef} className="cursor-ring" />
-
       <div className="scanline" />
       <Chatbot />
 
@@ -180,7 +331,9 @@ export default function App() {
         style={{
           backgroundImage: `linear-gradient(to right, #333 1px, transparent 1px),
                             linear-gradient(to bottom, #333 1px, transparent 1px)`,
-          backgroundSize: '40px 40px'
+          backgroundSize: '40px 40px',
+          willChange: 'transform',
+          transform: 'translateZ(0)',
         }}
       />
 
@@ -188,7 +341,6 @@ export default function App() {
       <nav className="fixed top-[2px] left-0 right-0 z-40 flex justify-between items-center px-6 md:px-10 py-4 border-b border-terminal-green/20 bg-black/90 backdrop-blur-sm">
         <div className="flex items-center gap-2">
           <Code className="w-6 h-6 text-[#f7d13b]" />
-          <span className="text-[#f7d13b] font-bold text-sm tracking-widest hidden sm:block">HRG</span>
         </div>
 
         {/* Desktop Links */}
@@ -197,6 +349,8 @@ export default function App() {
             <a
               key={link.id}
               href={link.href}
+              target={link.external ? "_blank" : undefined}
+              rel={link.external ? "noopener noreferrer" : undefined}
               className={`pb-1.5 transition-colors border-b-2 ${
                 activeSection === link.id
                   ? 'text-[#f7d13b] border-[#f7d13b]'
@@ -209,10 +363,6 @@ export default function App() {
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="hidden md:flex items-center gap-2 text-xs text-terminal-green font-mono">
-            <span className="w-2 h-2 rounded-full bg-terminal-green animate-pulse inline-block" />
-            Open to Opportunities
-          </div>
           {/* Mobile hamburger */}
           <button
             className="md:hidden text-terminal-green p-1"
@@ -238,16 +388,14 @@ export default function App() {
               <a
                 key={link.id}
                 href={link.href}
+                target={link.external ? "_blank" : undefined}
+                rel={link.external ? "noopener noreferrer" : undefined}
                 onClick={() => setMobileMenuOpen(false)}
                 className="text-sm tracking-widest text-terminal-white/80 hover:text-terminal-green transition-colors py-1 border-b border-white/5"
               >
                 {link.label}
               </a>
             ))}
-            <div className="flex items-center gap-2 text-xs text-terminal-green pt-2">
-              <span className="w-2 h-2 rounded-full bg-terminal-green animate-pulse inline-block" />
-              Open to Opportunities
-            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -272,29 +420,14 @@ export default function App() {
           {/* ── LEFT COLUMN ── */}
           <div className="flex flex-col gap-7 max-w-[560px] w-full lg:pt-10">
 
-            {/* Badge Pills */}
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="flex flex-wrap gap-3"
-            >
-              <span className="inline-flex items-center gap-1.5 border border-terminal-green/50 px-4 py-2 text-[12px] text-terminal-green font-bold tracking-widest bg-black/50">
-                <span className="text-terminal-green">+</span> FULL STACK DEVELOPER
-              </span>
-              <span className="inline-flex items-center gap-1.5 border border-terminal-green/50 px-4 py-2 text-[12px] text-terminal-green font-bold tracking-widest bg-black/50">
-                <span className="text-terminal-green">+</span> AI &amp; ML ENTHUSIAST
-              </span>
-            </motion.div>
-
             {/* Name */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.1 }}
             >
-              <p className="text-terminal-green font-mono text-xl mb-3 tracking-widest">HELLO, I AM</p>
-              <h1 className="text-6xl md:text-7xl lg:text-[86px] font-black tracking-tight leading-[0.95] uppercase">
+              <p className="text-terminal-green font-mono text-base sm:text-xl mb-3 tracking-widest">HELLO, I AM</p>
+              <h1 className="text-4xl sm:text-5xl md:text-7xl lg:text-[86px] font-black tracking-tight leading-[0.95] uppercase">
                 <span className="text-[#f5f4e8] block">HRISHIKESH</span>
                 <span className="text-[#f5f4e8] block">REDDY</span>
                 <span className="text-terminal-green block"><GlitchText text="GAVINOLLA" /></span>
@@ -306,10 +439,11 @@ export default function App() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-gray-300/85 text-lg leading-relaxed font-mono max-w-[520px]"
+              className="text-gray-300/85 text-base sm:text-lg leading-relaxed font-mono max-w-[520px]"
             >
-              Engineering intelligent solutions at the intersection of AI and scalable software systems.
-              Focused on building robust applications and optimizing performance.
+              Every few weeks, there's a new model that changes everything — Claude, Kimi, Qwen, Grok.
+              I'm the one staying up late to see what it can actually do. I build with whatever works,
+              ship fast, and chase the things that make people go "wait, that's possible now?"
             </motion.p>
 
             {/* Location */}
@@ -328,38 +462,32 @@ export default function App() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
-              className="flex flex-wrap gap-4 pt-2"
+              className="flex flex-col sm:flex-row flex-wrap gap-4 pt-2"
             >
               <a
                 href="#projects"
-                className="group relative px-8 py-4 bg-terminal-green text-terminal-black border border-terminal-green font-bold text-base hover:bg-terminal-white hover:text-terminal-black transition-all inline-flex items-center gap-3"
+                className="group relative px-8 py-4 bg-terminal-green text-terminal-black border border-terminal-green font-bold text-base hover:bg-terminal-white hover:text-terminal-black transition-all inline-flex items-center justify-center gap-3"
               >
                 VIEW PROJECTS <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 <div className="absolute inset-0 border border-terminal-green/30 translate-x-1 translate-y-1 -z-10" />
               </a>
               <a
                 href="#contact"
-                className="px-8 py-4 border border-terminal-green/30 text-base font-bold hover:border-terminal-green hover:text-terminal-green transition-colors inline-flex items-center gap-3 bg-black/35"
+                className="px-8 py-4 border border-terminal-green/30 text-base font-bold hover:border-terminal-green hover:text-terminal-green transition-colors inline-flex items-center justify-center gap-3 bg-black/35"
               >
                 CONTACT ME <ArrowRight className="w-4 h-4" />
               </a>
             </motion.div>
           </div>
 
-          {/* ── RIGHT COLUMN – Portrait + floating labels ── */}
+          {/* ── RIGHT COLUMN – Animated terminal mockup ── */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1, ease: "easeOut", delay: 0.2 }}
             className="relative flex-shrink-0 w-full lg:flex-1 max-w-[780px]"
           >
-            <div className="profile-frame relative">
-              <img
-                src="/hero-portrait-scene.jpg"
-                alt="Gavinolla Hrishikesh Reddy - Pixel Art Portrait"
-                className="profile-scene w-full h-auto"
-              />
-            </div>
+            <TerminalMockup />
           </motion.div>
         </div>
 
@@ -368,12 +496,13 @@ export default function App() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.8, duration: 0.6 }}
-          className="absolute bottom-8 right-8 flex gap-4 z-10"
+          className="absolute bottom-8 right-4 sm:right-8 flex gap-2 sm:gap-4 z-10"
         >
           {[
             { href: "https://github.com/hrishikesh-reddi", icon: <Github className="w-5 h-5" /> },
             { href: "http://www.linkedin.com/in/gavinolla-hrishikesh-reddy-b3b800277/", icon: <Linkedin className="w-5 h-5" /> },
             { href: "mailto:hrishikeshreddyg@gmail.com", icon: <Mail className="w-5 h-5" /> },
+            { href: "https://www.youtube.com/@HrishikeshReddyGavinolla-j6k", icon: <Youtube className="w-5 h-5" /> },
             { href: "https://blogs-pi-gilt.vercel.app", icon: <FileText className="w-5 h-5" /> },
           ].map((s, i) => (
             <a
@@ -381,7 +510,7 @@ export default function App() {
               href={s.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-12 h-12 border border-terminal-green/50 bg-black/70 flex items-center justify-center text-terminal-green hover:border-terminal-green hover:bg-terminal-green/10 transition-all"
+              className="w-10 h-10 sm:w-12 sm:h-12 border border-terminal-green/50 bg-black/70 flex items-center justify-center text-terminal-green hover:border-terminal-green hover:bg-terminal-green/10 transition-all"
             >
               {s.icon}
             </a>
@@ -389,124 +518,24 @@ export default function App() {
         </motion.div>
       </section>
 
-      {/* Stats / Marquee */}
-      <div className="border-y border-white/10 bg-terminal-black py-4 overflow-hidden whitespace-nowrap">
-        <motion.div
-          animate={{ x: [0, -1200] }}
-          transition={{ repeat: Infinity, duration: 22, ease: "linear" }}
-          className="flex gap-12 text-xs text-gray-500 font-mono"
-        >
-          {Array(12).fill("AI/ML ✦ FPGA ✦ PYTHON ✦ REACT ✦ TYPESCRIPT ✦ DATA STRUCTURES ✦ ALGORITHMS ✦ WEB DEV ✦").map((text, i) => (
-            <span key={i}>{text}</span>
-          ))}
-        </motion.div>
-      </div>
-
-      {/* Quick Stats */}
-      <div className="border-b border-white/10 bg-white/[0.02] py-10 px-6 md:px-12">
-        <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6">
-          {[
-            { value: '5+', label: 'Projects Built' },
-            { value: '5+', label: 'Hackathons Participated' },
-            { value: '3+', label: 'Certifications' },
-            { value: '2+', label: 'Years of Coding' },
-          ].map((stat, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
-              className="border border-white/10 bg-white/5 p-6 hover:border-terminal-green/50 transition-colors group"
-            >
-              <p className="text-3xl font-black text-terminal-green group-hover:scale-105 transition-transform inline-block">{stat.value}</p>
-              <p className="text-xs text-gray-500 mt-1 tracking-widest">{stat.label.toUpperCase()}</p>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-
-      {/* Selected Work */}
-      <section id="projects" className="py-24 px-6 md:px-12 max-w-7xl mx-auto">
-        <div className="flex items-end justify-between mb-16 border-b border-white/10 pb-4">
-          <div>
-            <h2 className="text-3xl font-bold mb-2">PROJECTS</h2>
-            <p className="text-gray-500 text-xs">ACADEMIC & PERSONAL</p>
-          </div>
-          <div className="text-xs text-terminal-green">
-            [{projects.length}] RECORDS FOUND
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-24">
-          {projects.map((project) => (
-            <motion.div
-              key={project.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-            >
-              <a
-                href={project.link}
-                target={project.link.startsWith('http') ? "_blank" : "_self"}
-                rel={project.link.startsWith('http') ? "noopener noreferrer" : undefined}
-                className="block group cursor-pointer"
-              >
-                <div className="aspect-video bg-white/5 border border-white/10 mb-6 relative overflow-hidden">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-cover terminal-img opacity-80 group-hover:opacity-100"
-                    referrerPolicy="no-referrer"
-                  />
-                  <div className="absolute inset-0 bg-black/50 group-hover:bg-transparent transition-colors duration-500" />
-
-                  <div className="absolute top-4 left-4 bg-black/80 px-2 py-1 text-[10px] border border-white/10 text-terminal-green">
-                    {project.category}
-                  </div>
-
-                  {/* Scanline effect on hover */}
-                  <div className="absolute inset-0 bg-terminal-green/10 translate-y-full group-hover:translate-y-0 transition-transform duration-700 ease-in-out pointer-events-none" />
-                </div>
-
-                <div className="flex justify-between items-start border-t border-white/10 pt-4">
-                  <div>
-                    <div className="flex items-center gap-3 mb-2">
-                      <span className="text-terminal-green text-xs font-bold">{project.id}</span>
-                      <h3 className="text-xl font-bold group-hover:text-terminal-green transition-colors">{project.title}</h3>
-                    </div>
-                    <p className="text-gray-400 text-sm mb-4 max-w-xs">{project.description}</p>
-                    <div className="flex gap-2 flex-wrap">
-                      {project.tech.map(t => (
-                        <span key={t} className="text-[10px] border border-white/10 px-2 py-1 text-gray-500">
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <ArrowUpRight className="w-5 h-5 text-gray-600 group-hover:text-terminal-green transition-colors" />
-                </div>
-              </a>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* Experience Section (Formerly Education) */}
-      <section id="experience" className="py-24 bg-white/5 border-y border-white/10">
+      {/* Internships Section */}
+      <section id="internships" className="py-24 bg-white/5 border-y border-white/10">
         <div className="max-w-7xl mx-auto px-6 md:px-12">
-          <div className="flex items-end justify-between mb-16 border-b border-white/10 pb-4">
-            <div>
-              <h2 className="text-3xl font-bold mb-2">HACKATHONS & EXPERIENCE</h2>
-              <p className="text-gray-500 text-xs">WORKSHOPS, INTERNSHIPS & COMPETITIONS</p>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-16 border-b border-white/10 pb-4 gap-2">
+            <div className="flex items-center gap-3">
+              <Briefcase className="w-6 h-6 text-terminal-green" />
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-bold mb-2">INTERNSHIPS</h2>
+                <p className="text-gray-500 text-xs">PROFESSIONAL EXPERIENCE</p>
+              </div>
             </div>
-            <div className="text-xs text-terminal-green">
-              [{experiences.length}] RECORDS FOUND
+            <div className="text-xs text-terminal-green hidden sm:block">
+              [{internships.length}] RECORDS FOUND
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-24">
-            {experiences.map((exp) => (
+            {internships.map((exp) => (
               <motion.div
                 key={exp.id}
                 id={exp.htmlId}
@@ -522,17 +551,204 @@ export default function App() {
                       alt={exp.title}
                       className="w-full h-full object-cover terminal-img opacity-80 group-hover:opacity-100"
                       referrerPolicy="no-referrer"
+                      loading="lazy"
+                      decoding="async"
                     />
                     <div className="absolute inset-0 bg-black/50 group-hover:bg-transparent transition-colors duration-500" />
-
                     <div className="absolute top-4 left-4 bg-black/80 px-2 py-1 text-[10px] border border-white/10 text-terminal-green">
                       {exp.category}
                     </div>
-
-                    {/* Scanline effect on hover */}
                     <div className="absolute inset-0 bg-terminal-green/10 translate-y-full group-hover:translate-y-0 transition-transform duration-700 ease-in-out pointer-events-none" />
                   </div>
+                  <div className="flex justify-between items-start border-t border-white/10 pt-4">
+                    <div>
+                      <div className="flex items-center gap-3 mb-2">
+                        <span className="text-terminal-green text-xs font-bold">{exp.id}</span>
+                        <h3 className="text-xl font-bold group-hover:text-terminal-green transition-colors">{exp.title}</h3>
+                      </div>
+                      <p className="text-gray-400 text-sm mb-4 max-w-xs">{exp.description}</p>
+                      <div className="flex gap-2 flex-wrap">
+                        {exp.tech.map(t => (
+                          <span key={t} className="text-[10px] border border-white/10 px-2 py-1 text-gray-500">
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    {exp.link !== "#" && <ArrowUpRight className="w-5 h-5 text-gray-600 group-hover:text-terminal-green transition-colors" />}
+                  </div>
+                </div>
+                {exp.video && (
+                  <a
+                    href={exp.video}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-terminal-green border border-terminal-green/40 px-3 py-2 hover:bg-terminal-green hover:text-black transition-colors"
+                  >
+                    <Youtube className="w-4 h-4" /> WATCH DEMO
+                  </a>
+                )}
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
 
+      {/* Freelance Section */}
+      {freelance.length > 0 && (
+        <section id="freelance" className="py-24 bg-white/5 border-b border-white/10">
+          <div className="max-w-7xl mx-auto px-6 md:px-12">
+            <div className="flex items-end justify-between mb-16 border-b border-white/10 pb-4">
+              <div className="flex items-center gap-3">
+                <Wrench className="w-6 h-6 text-terminal-green" />
+                <div>
+                  <h2 className="text-3xl font-bold mb-2">FREELANCE</h2>
+                  <p className="text-gray-500 text-xs">CLIENT & CONTRACT WORK</p>
+                </div>
+              </div>
+              <div className="text-xs text-terminal-green">
+                [{freelance.length}] RECORDS FOUND
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-24">
+              {freelance.map((item) => (
+                <motion.div
+                  key={item.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                >
+                  <a
+                    href={item.link}
+                    target={item.link.startsWith('http') ? "_blank" : "_self"}
+                    rel={item.link.startsWith('http') ? "noopener noreferrer" : undefined}
+                    className="block group cursor-pointer"
+                  >
+                    <div className="aspect-video bg-white/5 border border-white/10 mb-6 relative overflow-hidden">
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        className="w-full h-full object-cover terminal-img opacity-80 group-hover:opacity-100"
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <div className="absolute inset-0 bg-black/50 group-hover:bg-transparent transition-colors duration-500" />
+                      <div className="absolute top-4 left-4 bg-black/80 px-2 py-1 text-[10px] border border-white/10 text-terminal-green">
+                        {item.category}
+                      </div>
+                      <div className="absolute inset-0 bg-terminal-green/10 translate-y-full group-hover:translate-y-0 transition-transform duration-700 ease-in-out pointer-events-none" />
+                    </div>
+                    <div className="flex justify-between items-start border-t border-white/10 pt-4">
+                      <div>
+                        <div className="flex items-center gap-3 mb-2">
+                          <span className="text-terminal-green text-xs font-bold">{item.id}</span>
+                          <h3 className="text-xl font-bold group-hover:text-terminal-green transition-colors">{item.title}</h3>
+                        </div>
+                        <p className="text-gray-400 text-sm mb-4 max-w-xs">{item.description}</p>
+                        <div className="flex gap-2 flex-wrap">
+                          {item.tech.map(t => (
+                            <span key={t} className="text-[10px] border border-white/10 px-2 py-1 text-gray-500">
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <ArrowUpRight className="w-5 h-5 text-gray-600 group-hover:text-terminal-green transition-colors" />
+                    </div>
+                  </a>
+                  {item.video && (
+                    <a
+                      href={item.video}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-terminal-green border border-terminal-green/40 px-3 py-2 hover:bg-terminal-green hover:text-black transition-colors"
+                    >
+                      <Youtube className="w-4 h-4" /> WATCH DEMO
+                    </a>
+                  )}
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Projects Section */}
+      <section id="projects" className="py-24 px-6 md:px-12 max-w-7xl mx-auto">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-16 border-b border-white/10 pb-4 gap-2">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-bold mb-2">PROJECTS</h2>
+            <p className="text-gray-500 text-xs">ACADEMIC & PERSONAL</p>
+          </div>
+        </div>
+
+        {/* AI / ML Projects */}
+        <div className="flex items-center gap-3 mb-10">
+          <Cpu className="w-5 h-5 text-terminal-green" />
+          <h3 className="text-xl font-bold tracking-widest">AI / ML</h3>
+          <div className="flex-1 h-px bg-white/10" />
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-24">
+          {aiProjects.map((project) => (
+            <ProjectCard key={project.id} project={project} />
+          ))}
+        </div>
+
+        {/* Web Development Projects */}
+        <div className="flex items-center gap-3 mb-10 mt-24">
+          <Globe className="w-5 h-5 text-terminal-green" />
+          <h3 className="text-xl font-bold tracking-widest">WEB DEVELOPMENT</h3>
+          <div className="flex-1 h-px bg-white/10" />
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-24">
+          {webProjects.map((project) => (
+            <ProjectCard key={project.id} project={project} />
+          ))}
+        </div>
+      </section>
+
+      {/* Hackathons Section */}
+      <section id="hackathons" className="py-24 border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-6 md:px-12">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-16 border-b border-white/10 pb-4 gap-2">
+            <div className="flex items-center gap-3">
+              <Trophy className="w-6 h-6 text-terminal-green" />
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-bold mb-2">HACKATHONS</h2>
+                <p className="text-gray-500 text-xs">COMPETITIONS & CTF CHALLENGES</p>
+              </div>
+            </div>
+            <div className="text-xs text-terminal-green hidden sm:block">
+              [{hackathons.length}] RECORDS FOUND
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-24">
+            {hackathons.map((exp) => (
+              <motion.div
+                key={exp.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+              >
+                <div className="block group cursor-pointer">
+                  <div className="aspect-video bg-white/5 border border-white/10 mb-6 relative overflow-hidden">
+                    <img
+                      src={exp.image}
+                      alt={exp.title}
+                      className="w-full h-full object-cover terminal-img opacity-80 group-hover:opacity-100"
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="absolute inset-0 bg-black/50 group-hover:bg-transparent transition-colors duration-500" />
+                    <div className="absolute top-4 left-4 bg-black/80 px-2 py-1 text-[10px] border border-white/10 text-terminal-green">
+                      {exp.category}
+                    </div>
+                    <div className="absolute inset-0 bg-terminal-green/10 translate-y-full group-hover:translate-y-0 transition-transform duration-700 ease-in-out pointer-events-none" />
+                  </div>
                   <div className="flex justify-between items-start border-t border-white/10 pt-4">
                     <div>
                       <div className="flex items-center gap-3 mb-2">
@@ -557,133 +773,157 @@ export default function App() {
         </div>
       </section>
 
+      {/* Workshops Section */}
+      {workshops.length > 0 && (
+        <section className="py-24 border-b border-white/10">
+          <div className="max-w-7xl mx-auto px-6 md:px-12">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-16 border-b border-white/10 pb-4 gap-2">
+              <div className="flex items-center gap-3">
+                <BookOpen className="w-6 h-6 text-terminal-green" />
+                <div>
+                  <h2 className="text-2xl sm:text-3xl font-bold mb-2">WORKSHOPS</h2>
+                  <p className="text-gray-500 text-xs">TRAINING & CERTIFICATIONS</p>
+                </div>
+              </div>
+              <div className="text-xs text-terminal-green hidden sm:block">
+                [{workshops.length}] RECORDS FOUND
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-24">
+              {workshops.map((item) => (
+                <motion.div
+                  key={item.id}
+                  id={item.htmlId}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  className="scroll-mt-32"
+                >
+                  <div className="block group cursor-pointer">
+                    <div className="aspect-video bg-white/5 border border-white/10 mb-6 relative overflow-hidden">
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        className="w-full h-full object-cover terminal-img opacity-80 group-hover:opacity-100"
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <div className="absolute inset-0 bg-black/50 group-hover:bg-transparent transition-colors duration-500" />
+                      <div className="absolute top-4 left-4 bg-black/80 px-2 py-1 text-[10px] border border-white/10 text-terminal-green">
+                        {item.category}
+                      </div>
+                      <div className="absolute inset-0 bg-terminal-green/10 translate-y-full group-hover:translate-y-0 transition-transform duration-700 ease-in-out pointer-events-none" />
+                    </div>
+                    <div className="flex justify-between items-start border-t border-white/10 pt-4">
+                      <div>
+                        <div className="flex items-center gap-3 mb-2">
+                          <span className="text-terminal-green text-xs font-bold">{item.id}</span>
+                          <h3 className="text-xl font-bold group-hover:text-terminal-green transition-colors">{item.title}</h3>
+                        </div>
+                        <p className="text-gray-400 text-sm mb-4 max-w-xs">{item.description}</p>
+                        <div className="flex gap-2 flex-wrap">
+                          {item.tech.map(t => (
+                            <span key={t} className="text-[10px] border border-white/10 px-2 py-1 text-gray-500">
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Blog Section */}
-      <section id="blog" className="py-24 border-b border-white/10">
+      <section className="py-24 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-6 md:px-12">
-          <div className="flex items-end justify-between mb-16 border-b border-white/10 pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-16 gap-2">
             <div>
-              <h2 className="text-3xl font-bold mb-2">BLOG</h2>
-              <p className="text-gray-500 text-xs">THOUGHTS & TECHNICAL ARTICLES</p>
+              <h2 className="text-2xl sm:text-3xl font-bold mb-2">BLOG</h2>
+              <p className="text-gray-500 text-xs">TECHNICAL WRITING & DEEP DIVES</p>
             </div>
             <a
               href="https://blogs-pi-gilt.vercel.app"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-terminal-green hover:underline flex items-center gap-1 border border-terminal-green/30 px-3 py-1.5 hover:bg-terminal-green/10 transition-colors"
+              className="text-xs text-terminal-green hover:underline flex items-center gap-1 border border-terminal-green/30 px-3 py-1.5 hover:bg-terminal-green/10 transition-colors self-start"
             >
               VIEW ALL POSTS <ArrowUpRight className="w-3 h-3" />
             </a>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <motion.a
-              href="https://blogs-pi-gilt.vercel.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="group block glow-border p-8 hover:bg-terminal-green/5 transition-colors relative overflow-hidden"
-            >
-              <div className="absolute top-0 right-0 p-4 opacity-50 group-hover:opacity-100 transition-opacity">
-                <ArrowUpRight className="w-5 h-5 text-terminal-green" />
-              </div>
-              <span className="text-xs text-terminal-green mb-2 block font-bold tracking-widest">★ FEATURED</span>
-              <h4 className="text-2xl font-bold mb-4 group-hover:text-terminal-green transition-colors">Exploring the Future of FPGA Acceleration in AI</h4>
-              <p className="text-sm text-gray-400 leading-relaxed mb-6">
-                A deep dive into how Field Programmable Gate Arrays are revolutionizing edge AI inference, offering lower latency and higher energy efficiency compared to traditional GPUs.
-              </p>
-              <div className="flex items-center gap-3 text-xs text-gray-500 font-mono">
-                <span className="border border-white/10 px-2 py-0.5">5 MIN READ</span>
-                <span className="text-terminal-green/60">//</span>
-                <span>HARDWARE &amp; AI</span>
-              </div>
-            </motion.a>
-
-            <motion.a
-              href="https://blogs-pi-gilt.vercel.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="group block bg-white/5 border border-white/10 p-8 hover:border-terminal-green transition-colors relative overflow-hidden"
-            >
-              <div className="absolute top-0 right-0 p-4 opacity-50 group-hover:opacity-100 transition-opacity">
-                <ArrowUpRight className="w-5 h-5 text-terminal-green" />
-              </div>
-              <span className="text-xs text-gray-500 mb-2 block font-bold tracking-widest">RECENT</span>
-              <h4 className="text-2xl font-bold mb-4 group-hover:text-terminal-green transition-colors">Building Scalable Microservices with FastAPI</h4>
-              <p className="text-sm text-gray-400 leading-relaxed mb-6">
-                Lessons learned from architecting the Eco Tracker backend — why Python's async capabilities and FastAPI's dependency injection are a game changer for modern web APIs.
-              </p>
-              <div className="flex items-center gap-3 text-xs text-gray-500 font-mono">
-                <span className="border border-white/10 px-2 py-0.5">4 MIN READ</span>
-                <span className="text-terminal-green/60">//</span>
-                <span>BACKEND ENGINEERING</span>
-              </div>
-            </motion.a>
-          </div>
-        </div>
-      </section>
-
-      {/* Skills / Capabilities */}
-      <section className="py-24 border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-6 md:px-12">
-          <div className="flex items-end justify-between mb-16">
-            <h2 className="text-3xl font-bold">TECHNICAL_SKILLS</h2>
-            <div className="text-xs text-terminal-green">[SKILL_MATRIX]</div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {[
               {
-                icon: <Code className="w-6 h-6" />,
-                title: 'LANGUAGES',
-                skills: ['Python', 'Java', 'C++', 'JavaScript', 'TypeScript'],
+                title: "LLMs Uncensored",
+                tag: "LLM Security",
+                date: "Mar 2025",
+                excerpt: "How researchers break, bend, and retrain language models — prompt injection, jailbreaks, and the world of uncensored fine-tuning.",
+                url: "https://blogs-pi-gilt.vercel.app/transmissions/llms-uncensored",
               },
               {
-                icon: <Layers className="w-6 h-6" />,
-                title: 'FRAMEWORKS & TOOLS',
-                skills: ['React', 'FastAPI', 'n8n', 'LangChain', 'Git'],
+                title: "The Agentic Revolution",
+                tag: "Agents",
+                date: "Feb 2025",
+                excerpt: "Beyond chatbots — how OpenAI, LangChain, and n8n are rewiring industry workflows with autonomous agentic pipelines.",
+                url: "https://blogs-pi-gilt.vercel.app/transmissions/the-agentic-revolution",
               },
               {
-                icon: <Cpu className="w-6 h-6" />,
-                title: 'AI / ML',
-                skills: ['PyTorch', 'HuggingFace', 'Scikit-learn', 'CNNs', 'NLP'],
+                title: "The CLI Coding Revolution",
+                tag: "Dev Tools",
+                date: "Apr 2025",
+                excerpt: "Claude Code, Cursor CLI, Gemini CLI — why the terminal is beating the IDE and what it means for software.",
+                url: "https://blogs-pi-gilt.vercel.app/transmissions/the-cli-coding-revolution",
               },
               {
-                icon: <Globe className="w-6 h-6" />,
-                title: 'DESIGN & MISC',
-                skills: ['Figma', 'Blender', 'Unity', 'Canva', 'hls4ml'],
+                title: "MCP — The USB-C of AI Agents",
+                tag: "Protocol",
+                date: "Apr 2026",
+                excerpt: "Model Context Protocol standardizes how AI connects to tools. From Anthropic's lab to Linux Foundation — why MCP is everywhere.",
+                url: "https://blogs-pi-gilt.vercel.app/transmissions/mcp-the-usb-c-of-ai-agents",
               },
-            ].map((cat, ci) => (
-              <motion.div
-                key={ci}
+              {
+                title: "RAG in 2026 — Production Patterns",
+                tag: "Gen AI",
+                date: "Jul 2026",
+                excerpt: "Naive RAG is dead. Chunking strategies, hybrid search, re-ranking, and evaluation — what production RAG actually looks like.",
+                url: "https://blogs-pi-gilt.vercel.app/transmissions/rag-in-2026",
+              },
+              {
+                title: "Open Source vs Closed Source AI",
+                tag: "Industry",
+                date: "Jun 2026",
+                excerpt: "DeepSeek trained for $6M. Llama 4 is free. The balance of power in AI is shifting — and it changes everything.",
+                url: "https://blogs-pi-gilt.vercel.app/transmissions/open-source-vs-closed-source-ai",
+              },
+            ].map((post, i) => (
+              <motion.a
+                key={i}
+                href={post.url}
+                target="_blank"
+                rel="noopener noreferrer"
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: ci * 0.1 }}
-                className="group space-y-5 border border-white/10 p-6 hover:border-terminal-green/40 transition-colors bg-white/[0.02]"
+                transition={{ duration: 0.5, delay: i * 0.05 }}
+                className="group block border border-white/10 bg-white/[0.02] p-6 hover:border-terminal-green transition-colors relative overflow-hidden"
               >
-                <div className="w-12 h-12 border border-white/10 flex items-center justify-center group-hover:border-terminal-green group-hover:bg-terminal-green/10 transition-colors text-white group-hover:text-terminal-green">
-                  {cat.icon}
+                <div className="absolute top-0 right-0 p-4 opacity-30 group-hover:opacity-100 transition-opacity">
+                  <ArrowUpRight className="w-4 h-4 text-terminal-green" />
                 </div>
-                <h3 className="text-sm font-bold tracking-widest text-white/90">{cat.title}</h3>
-                <div className="flex flex-wrap gap-2">
-                  {cat.skills.map(skill => (
-                    <motion.span
-                      key={skill}
-                      whileHover={{ scale: 1.05 }}
-                      className="text-[11px] border border-terminal-green/30 bg-terminal-green/5 text-terminal-green px-2.5 py-1 hover:bg-terminal-green hover:text-black transition-colors cursor-default"
-                    >
-                      {skill}
-                    </motion.span>
-                  ))}
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="text-[10px] border border-terminal-green/30 px-2 py-0.5 text-terminal-green font-bold tracking-widest">{post.tag}</span>
+                  <span className="text-[10px] text-gray-500">{post.date}</span>
                 </div>
-              </motion.div>
+                <h4 className="text-lg font-bold mb-2 group-hover:text-terminal-green transition-colors">{post.title}</h4>
+                <p className="text-sm text-gray-400 leading-relaxed">{post.excerpt}</p>
+              </motion.a>
             ))}
           </div>
         </div>
@@ -692,7 +932,7 @@ export default function App() {
       {/* Awards & Certifications */}
       <section className="py-24 border-b border-white/10 bg-white/5">
         <div className="max-w-7xl mx-auto px-6 md:px-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-16">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16">
 
             {/* Awards */}
             <div>
@@ -729,6 +969,11 @@ export default function App() {
               </div>
               <div className="space-y-6">
                 <div className="bg-terminal-black border border-white/10 p-6 hover:border-terminal-green transition-colors">
+                  <h4 className="font-bold mb-1">Applied ML Workshop — IIIT Hyderabad</h4>
+                  <p className="text-xs text-gray-500 mb-2">IIIT Hyderabad | 24 Weeks</p>
+                  <p className="text-xs text-gray-400">On-campus intensive workshop covering supervised/unsupervised learning, model evaluation, and feature engineering with Python, NumPy, Pandas, and Scikit-learn.</p>
+                </div>
+                <div className="bg-terminal-black border border-white/10 p-6 hover:border-terminal-green transition-colors">
                   <h4 className="font-bold mb-1">Career Essentials in AI</h4>
                   <p className="text-xs text-gray-500 mb-2">Microsoft & LinkedIn</p>
                   <p className="text-xs text-gray-400">Verified foundational knowledge in AI, industry use cases, and ethical considerations.</p>
@@ -756,10 +1001,10 @@ export default function App() {
             <Mail className="w-3 h-3" />
             <span>CONTACT</span>
           </div>
-          <h2 className="text-4xl font-bold mb-6">LET'S CONNECT</h2>
+          <h2 className="text-3xl sm:text-4xl font-bold mb-6">LET'S CONNECT</h2>
           <p className="text-gray-400 mb-12 max-w-lg">
-            I'm actively seeking internship and full-time opportunities in software engineering, AI/ML, and related fields.
-            If you'd like to discuss a role, collaboration, or project, I'd love to hear from you.
+            I'm open to any opportunity where I can learn, build, and contribute — whether it's software engineering, AI/ML, product development, or something entirely new.
+            If you're working on something interesting and need someone who's curious and eager to ship, let's talk.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full mb-12">
@@ -840,6 +1085,7 @@ export default function App() {
               <a href="https://github.com/hrishikesh-reddi" target="_blank" rel="noopener noreferrer" className="hover:text-terminal-green transition-colors flex items-center gap-2 text-xs"><Github className="w-4 h-4" /> GITHUB</a>
               <a href="http://www.linkedin.com/in/gavinolla-hrishikesh-reddy-b3b800277/" target="_blank" rel="noopener noreferrer" className="hover:text-terminal-green transition-colors flex items-center gap-2 text-xs"><Globe className="w-4 h-4" /> LINKEDIN</a>
               <a href="https://x.com/hrishikeshRede" target="_blank" rel="noopener noreferrer" className="hover:text-terminal-green transition-colors flex items-center gap-2 text-xs"><Twitter className="w-4 h-4" /> TWITTER</a>
+              <a href="https://www.youtube.com/@HrishikeshReddyGavinolla-j6k" target="_blank" rel="noopener noreferrer" className="hover:text-terminal-green transition-colors flex items-center gap-2 text-xs"><Youtube className="w-4 h-4" /> YOUTUBE</a>
               <a href="https://blogs-pi-gilt.vercel.app" target="_blank" rel="noopener noreferrer" className="hover:text-terminal-green transition-colors flex items-center gap-2 text-xs"><Code className="w-4 h-4" /> BLOGS</a>
             </div>
           </div>

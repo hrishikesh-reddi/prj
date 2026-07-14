@@ -31,6 +31,7 @@
 .terminal-img {
   filter: grayscale(100%) sepia(100%) hue-rotate(90deg) saturate(300%) contrast(1.2);
   transition: filter 0.3s ease;
+  will-change: filter;
 }
 
 .terminal-img:hover {
@@ -54,6 +55,8 @@
   pointer-events: none;
   z-index: 50;
   opacity: 0.15;
+  will-change: transform;
+  transform: translateZ(0);
 }
 
 .flicker {
@@ -96,6 +99,7 @@
   display: block;
   mix-blend-mode: screen;
   filter: contrast(1.12) saturate(1.06) brightness(0.96);
+  will-change: filter;
   -webkit-mask-image:
     linear-gradient(to right, transparent 0%, black 8%, black 96%, transparent 100%),
     linear-gradient(to bottom, transparent 0%, black 5%, black 94%, transparent 100%);
@@ -136,34 +140,4 @@
   animation: fadeInUp 0.6s ease forwards;
 }
 
-/* ─── Cursor glow (desktop only) ─── */
-@media (hover: hover) {
-  body {
-    cursor: none;
-  }
 
-  .cursor-dot {
-    position: fixed;
-    width: 8px;
-    height: 8px;
-    background: #00ff41;
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 9999;
-    transform: translate(-50%, -50%);
-    transition: transform 0.05s ease, opacity 0.2s ease;
-    mix-blend-mode: difference;
-  }
-
-  .cursor-ring {
-    position: fixed;
-    width: 32px;
-    height: 32px;
-    border: 1px solid rgba(0, 255, 65, 0.5);
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 9998;
-    transform: translate(-50%, -50%);
-    transition: transform 0.12s ease, width 0.2s ease, height 0.2s ease, opacity 0.2s ease;
-  }
-}
